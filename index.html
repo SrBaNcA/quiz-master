@@ -213,7 +213,7 @@
 
     <!-- VISÃO DO PARTICIPANTE -->
     <section id="view-aluno" class="card">
-      <h1>Quiz de Estudo — Deuteronômio</h1>
+      <h1>Quiz de Estudo — EBD AD Pq Dos Camargos</h1>
       <p class="subtitle">Preencha seu nome e responda às questões de múltipla escolha.</p>
 
       <div class="field">
@@ -423,4 +423,233 @@
       },
       {
         numero: 14,
-        enunci
+        enunciado: "Questão 14 (Aguardando seu texto de pergunta)",
+        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        correta: "A"
+      }
+    ];
+
+    const TOTAL_QUESTOES = QUESTOES.length;
+    const LIMITE_PARTICIPANTES = 50;
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let salaAtual = sanitizarSala(document.getElementById("codigo-sala").value);
+    let unsubscribeSala = null;
+    let ultimosResultados = [];
+
+    // Renderiza as questões na tela do participante
+    const formQuestoes = document.getElementById("form-questoes");
+    QUESTOES.forEach((q) => {
+      const bloco = document.createElement("div");
+      bloco.className = "questao";
+      bloco.innerHTML = `
+        <div class="questao-titulo">${q.numero}. ${escaparHtml(q.enunciado)}</div>
+        ${Object.entries(q.opcoes)
+          .map(
+            ([letra, texto]) => `
+          <label class="opcao">
+            <input type="radio" name="q${q.numero}" value="${letra}" />
+            <span><strong>${letra})</strong> ${escaparHtml(texto)}</span>
+          </label>
+        `
+          )
+          .join("")}
+      `;
+      formQuestoes.appendChild(bloco);
+    });
+
+    // Alternância de abas (Participante / Professor)
+    const viewAluno = document.getElementById("view-aluno");
+    const viewProfessor = document.getElementById("view-professor");
+    const tabAluno = document.getElementById("tab-aluno");
+    const tabProfessor = document.getElementById("tab-professor");
+
+    tabAluno.addEventListener("click", () => {
+      viewAluno.style.display = "block";
+      viewProfessor.style.display = "none";
+      tabAluno.className = "btn-primary";
+      tabProfessor.className = "btn-secondary";
+    });
+
+    tabProfessor.addEventListener("click", () => {
+      viewAluno.style.display = "none";
+      viewProfessor.style.display = "block";
+      tabProfessor.className = "btn-primary";
+      tabAluno.className = "btn-secondary";
+    });
+
+    // Conectar / trocar sala
+    document.getElementById("btn-conectar-sala").addEventListener("click", () => {
+      const inputSala = document.getElementById("codigo-sala");
+      salaAtual = sanitizarSala(inputSala.value);
+      inputSala.value = salaAtual;
+      document.getElementById("info-sala-ativa").textContent = `Sala ativa: ${salaAtual}`;
+      assinarSala(salaAtual);
+    });
+
+    // Enviar respostas
+    document.getElementById("btn-enviar").addEventListener("click", async () => {
+      const nome = document.getElementById("nome-participante").value.trim();
+      if (!nome) {
+        mostrarFeedback("Digite seu nome antes de enviar.", false);
+        return;
+      }
+
+      const respostas = {};
+      let acertos = 0;
+
+      for (const q of QUESTOES) {
+        const marcada = document.querySelector(`input[name="q${q.numero}"]:checked`);
+        if (!marcada) {
+          mostrarFeedback(`Responda à questão ${q.numero} antes de enviar.`, false);
+          return;
+        }
+        respostas[q.numero] = marcada.value;
+        if (marcada.value === q.correta) {
+          acertos++;
+        }
+      }
+
+      if (ultimosResultados.length >= LIMITE_PARTICIPANTES) {
+        mostrarFeedback(`Limite de ${LIMITE_PARTICIPANTES} participantes atingido nesta sala.`, false);
+        return;
+      }
+
+      const porcentagem = Number(((acertos / TOTAL_QUESTOES) * 100).toFixed(1));
+      const idParticipante = gerarIdParticipante(nome);
+      const registro = {
+        id: idParticipante,
+        nome,
+        acertos,
+        total: TOTAL_QUESTOES,
+        porcentagem,
+        timestamp: Date.now(),
+        hora: new Date().toLocaleTimeString("pt-BR")
+      };
+
+      const btnEnviar = document.getElementById("btn-enviar");
+      btnEnviar.disabled = true;
+
+      try {
+        await set(ref(db, `salas/${salaAtual}/respostas/${idParticipante}`), registro);
+        mostrarFeedback(
+          `Respostas enviadas! Você acertou ${acertos} de ${TOTAL_QUESTOES} (${porcentagem.toFixed(1)}%).`,
+          true
+        );
+      } catch (err) {
+        mostrarFeedback(`Erro ao enviar: ${err.message}`, false);
+      } finally {
+        btnEnviar.disabled = false;
+      }
+    });
+
+    // Limpar respostas da sala (Professor)
+    document.getElementById("btn-limpar-sala").addEventListener("click", async () => {
+      if (!confirm(`Apagar todas as respostas da sala "${salaAtual}"?`)) return;
+      await remove(ref(db, `salas/${salaAtual}/respostas`));
+    });
+
+    // Exportar CSV (Professor)
+    document.getElementById("btn-exportar-csv").addEventListener("click", () => {
+      if (!ultimosResultados.length) return;
+      const linhas = [
+        ["Posicao", "Nome", "Acertos", "Total", "Porcentagem", "Hora"].join(";"),
+        ...ultimosResultados.map((r, i) =>
+          [
+            i + 1,
+            `"${r.nome.replace(/"/g, '""')}"`,
+            r.acertos,
+            r.total,
+            `"${r.porcentagem.toFixed(1).replace(".", ",")}%"`,
+            r.hora
+          ].join(";")
+        )
+      ];
+      const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `resultados-${salaAtual}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function assinarSala(codigo) {
+      if (typeof unsubscribeSala === "function") {
+        unsubscribeSala();
+      }
+      const respostasRef = ref(db, `salas/${codigo}/respostas`);
+      unsubscribeSala = onValue(respostasRef, (snapshot) => {
+        const dados = snapshot.val() || {};
+        const lista = Object.values(dados)
+          .slice(0, LIMITE_PARTICIPANTES)
+          .sort((a, b) => b.porcentagem - a.porcentagem || b.timestamp - a.timestamp);
+
+        ultimosResultados = lista;
+        renderizarPainelProfessor(lista);
+      });
+    }
+
+    function renderizarPainelProfessor(lista) {
+      const tbody = document.getElementById("corpo-tabela");
+      document.getElementById("stat-total").textContent = `${lista.length} / ${LIMITE_PARTICIPANTES}`;
+
+      if (!lista.length) {
+        document.getElementById("stat-media").textContent = "0,0%";
+        document.getElementById("stat-maior").textContent = "0,0%";
+        tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Nenhuma resposta recebida ainda.</td></tr>`;
+        return;
+      }
+
+      const somaPct = lista.reduce((acc, item) => acc + Number(item.porcentagem || 0), 0);
+      const mediaPct = (somaPct / lista.length).toFixed(1).replace(".", ",");
+      const maiorPct = Number(lista[0].porcentagem || 0).toFixed(1).replace(".", ",");
+
+      document.getElementById("stat-media").textContent = `${mediaPct}%`;
+      document.getElementById("stat-maior").textContent = `${maiorPct}%`;
+
+      tbody.innerHTML = lista
+        .map(
+          (item, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escaparHtml(item.nome)}</td>
+          <td>${item.acertos}/${item.total}</td>
+          <td><span class="badge">${Number(item.porcentagem).toFixed(1).replace(".", ",")}%</span></td>
+          <td>${escaparHtml(item.hora || "")}</td>
+        </tr>
+      `
+        )
+        .join("");
+    }
+
+    function mostrarFeedback(texto, ok) {
+      const el = document.getElementById("feedback-aluno");
+      el.textContent = texto;
+      el.className = `status-msg ${ok ? "status-ok" : "status-err"}`;
+    }
+
+    function sanitizarSala(valor) {
+      const limpo = (valor || "turma-01").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+      return limpo || "turma-01";
+    }
+
+    function gerarIdParticipante(nome) {
+      const slug = nome.toLowerCase().replace(/[^a-z0-9]/g, "_").slice(0, 24) || "aluno";
+      return `${slug}_${Date.now().toString(36)}`;
+    }
+
+    function escaparHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    assinarSala(salaAtual);
+  </script>
+</body>
+</html>
