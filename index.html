@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz de Estudo - Firebase Realtime</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --primary: #1a56db;
+      --primary-dark: #1e429f;
+      --success: #0e9f6e;
+      --danger: #e02424;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+
+    .sala-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sala-box input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      width: 150px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-success { background: var(--success); color: #fff; width: 100%; padding: 14px; font-size: 16px; }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p.subtitle { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .field input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .questao {
+      border-top: 1px solid var(--border);
+      padding: 16px 0;
+    }
+
+    .questao-titulo {
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .opcao {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #fafafa;
+    }
+
+    .opcao:hover { background: #f0f5ff; border-color: #93c5fd; }
+    .opcao input { margin-top: 3px; }
+
+    .status-msg {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status-ok { background: #def7ec; color: #03543f; display: block; }
+    .status-err { background: #fde8e8; color: #9b1c1c; display: block; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+
+    .prof-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #e1effe;
+      color: var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="sala-box">
+        <strong>Sala:</strong>
+        <input type="text" id="codigo-sala" value="turma-01" aria-label="Código da sala" />
+        <button class="btn-secondary" id="btn-conectar-sala" type="button">Conectar Sala</button>
+      </div>
+      <div class="tabs">
+        <button class="btn-primary" id="tab-aluno" type="button">Modo Participante</button>
+        <button class="btn-secondary" id="tab-professor" type="button">Painel do Professor</button>
+      </div>
+    </div>
+
+    <!-- VISÃO DO PARTICIPANTE -->
+    <section id="view-aluno" class="card">
+      <h1>Quiz de Estudo — Deuteronômio</h1>
+      <p class="subtitle">Preencha seu nome e responda às questões de múltipla escolha.</p>
+
+      <div class="field">
+        <label for="nome-participante">Nome do participante</label>
+        <input type="text" id="nome-participante" placeholder="Ex.: Ana Paula Silva" maxlength="80" />
+      </div>
+
+      <form id="form-questoes"></form>
+
+      <button class="btn-success" id="btn-enviar" type="button">Enviar Respostas</button>
+      <div id="feedback-aluno" class="status-msg"></div>
+    </section>
+
+    <!-- VISÃO DO PROFESSOR -->
+    <section id="view-professor" class="card" style="display: none;">
+      <h1>Painel do Professor — Tempo Real</h1>
+      <p class="subtitle">Atualização automática para até 50 participantes na sala selecionada.</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Participantes</div>
+          <div class="stat-value" id="stat-total">0 / 50</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Média da Turma</div>
+          <div class="stat-value" id="stat-media">0,0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Maior Aproveitamento</div>
+          <div class="stat-value" id="stat-maior">0,0%</div>
+        </div>
+      </div>
+
+      <div class="prof-actions">
+        <span id="info-sala-ativa" style="font-size: 13px; color: var(--muted);">Sala ativa: turma-01</span>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary" id="btn-exportar-csv" type="button">Exportar CSV</button>
+          <button class="btn-danger" id="btn-limpar-sala" type="button">Zerar Respostas</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Participante</th>
+              <th>Acertos</th>
+              <th>Porcentagem</th>
+              <th>Enviado às</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela">
+            <tr><td colspan="5" style="color: var(--muted);">Nenhuma resposta recebida ainda.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      onValue,
+      remove
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    // 1. CONFIGURAÇÃO DO SEU PROJETO FIREBASE (quiz-professor)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCvyXgE2r1xBFbBn16q7chDU5Wq5nOYw4E",
+      authDomain: "quiz-professor.firebaseapp.com",
+      databaseURL: "https://quiz-professor-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "quiz-professor",
+      storageBucket: "quiz-professor.firebasestorage.app",
+      messagingSenderId: "1051784363528",
+      appId: "1:1051784363528:web:7521885a3eedb66ac79bbd",
+      measurementId: "G-Q85XD6L81M"
+    };
+
+    // 2. SUAS PERGUNTAS E GABARITOS CONFIGURADOS
+    const QUESTOES = [
+      {
+        numero: 1,
+        enunciado: "O que reúne o livro de deuteronômio?",
+        opcoes: {
+          A: "reúne discurso e registros espiritual.",
+          B: "traz um discurso históricos.",
+          C: "o livro de deuteronômio reúne discursos e registros históricos de Moisés.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "C"
+      },
+      {
+        numero: 2,
+        enunciado: "Como os pais devem agir para conduzir os filhos no caminho que deve andar?",
+        opcoes: {
+          A: "os pais devem agir conforme a correção que eles receberam.",
+          B: "os pais devem corrigir seus filhos debaixo dos seus conhecimentos.",
+          C: "os pais devem ensinar corrigir e testemunhar conduzindo os seus filhos no caminho do senhor.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "C"
+      },
+      {
+        numero: 3,
+        enunciado: "De acordo com a lição como Deus trata o homem?",
+        opcoes: {
+          A: "como sua imagem e semelhança.",
+          B: "trata o homem conforme a sua palavra.",
+          C: "deus trata o homem conforme sua resposta a sua palavra a obediência conduz a vida e a desobediência ao juízo.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "C"
+      },
+      {
+        numero: 4,
+        enunciado: "Como Moisés inicia o capítulo 5?",
+        opcoes: {
+          A: "convocando o povo para o arrependimento.",
+          B: "sem arrependimento não há vitória.",
+          C: "Moisés inicia o capítulo convocando o povo a ouvir aprender e cumprir a lei ouve o Israel.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "C"
+      },
+      {
+        numero: 5,
+        enunciado: "O que acontece quando ensino e ação são praticados sem amor?",
+        opcoes: {
+          A: "ensino e ação sem amor torna um vazio sem arrependimento.",
+          B: "ensino e ação sem amor tornam se formais e não acrescenta nada no coração quando falta afeto forma se uma fé fria como a do filho próprio.",
+          C: "ensino e ação sem amor torna se formais e não alcançam o coração quando falta afeto forma se uma fé fria como a do filho mais velho na parábola do filho pródigo ( lc 15.11_32).",
+          D: "nenhuma das alternativas."
+        },
+        correta: "C"
+      },
+      {
+        numero: 6,
+        enunciado: "Como a nova geração deveria agir?",
+        opcoes: {
+          A: "a nova geração deveria crer e obedecer ao senhor Dt 7.18.21.",
+          B: "deveria agir na obediência e santidade.",
+          C: "deveria agir como um povo santo e separado e exclusivo de deus.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "A"
+      },
+      {
+        numero: 7,
+        enunciado: "Segundo a lição, Deus é a fonte de que? E que escolha ele colocou diante do povo?",
+        opcoes: {
+          A: "Deus é a fonte das bênçãos.",
+          B: "Deus coloca um povo e cabe eles fazer suas escolhas.",
+          C: "Deus é a fonte de toda bênção e colocou diante do povo a escolha entre a maldição e a benção.",
+          D: "Deus é a fonte de toda bênção e colocou diante do povo a escolha entre a benção e a maldição (Dt 11.26)."
+        },
+        correta: "D"
+      },
+      {
+        numero: 8,
+        enunciado: "O que significa escolher a vida segundo deuteronômio?",
+        opcoes: {
+          A: "optar por uma vida em comunhão com Deus marcada por amor e obediência (Dt 30.16).",
+          B: "optar por uma vida de santidade.",
+          C: "escolher viver uma vida em comunhão e obediência.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "A"
+      },
+      {
+        numero: 9,
+        enunciado: "Quem Moisés escolheu como sucessor?",
+        opcoes: {
+          A: "Josué é chamado diante do povo para dar continuidade na jornada como fez Moisés.",
+          B: "prepara um povo para andar em santidade na escolha do seu sucessor Arão.",
+          C: "Josué é chamado diante de todo o povo isso evidência que a sua escolha não foi secreta mas publica e legítima.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "A"
+      },
+      {
+        numero: 10,
+        enunciado: "Questão 10 (Aguardando seu texto de pergunta)",
+        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        correta: "A"
+      },
+      {
+        numero: 11,
+        enunciado: "Questão 11 (Aguardando seu texto de pergunta)",
+        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        correta: "A"
+      },
+      {
+        numero: 12,
+        enunciado: "Questão 12 (Aguardando seu texto de pergunta)",
+        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        correta: "A"
+      },
+      {
+        numero: 13,
+        enunciado: "Questão 13 (Aguardando seu texto de pergunta)",
+        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        correta: "A"
+      },
+      {
+        numero: 14,
+        enunci
