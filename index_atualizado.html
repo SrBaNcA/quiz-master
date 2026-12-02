@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz de Estudo - Firebase Realtime</title>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=rNQpWWLYpvUzfNcnAtoQEp9gCalc8tKnrBggCPtiP9cuT1g1LSSUSiRam1KlO-kxHpPEWEn_qH4szZCP83B457thgjy7E7lN7ps0Pp1xqrssKpguDPEC8nrZ5zC6s_PTnH7nhpDXfr622cSe1J2Nbf_gQMTRZpwT7JtIRqnedr-OcA-JrIxKZ2OK8jZg-ZxrdwRTmTzEvpflSCFNRkXAmN-JUjyEgPz6mC5sTQYGVH-aTzpi2TX1XLr15NOusmSddw-6VFYRfgKlWf-8DV4iRYPcrdCXdo9I6U14WaA8_SgXtP3O0y1GpmbarHKOGwelL5oUMLAU8WnxgBTvhMOP2w" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBeU9ESXlaamcyWVRBeFl6TXpOR0l4TURBd05qWXhPV1EwTVRRMk5tTmxZVEE0T0RRNU5XTTFOR1V3WWpJMVpqUVNDeElIRUlqQm9zLVFIUmdCJmZpbGVuYW1lPWluZGV4X2F0dWFsaXphZG8uaHRtbCZvcGk9MTAzMTM1MDUw"/><style>
+    :root {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --primary: #1a56db;
+      --primary-dark: #1e429f;
+      --success: #0e9f6e;
+      --danger: #e02424;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+
+    .sala-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sala-box input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      width: 170px;
+    }
+
+    .sala-status {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-success { background: var(--success); color: #fff; width: 100%; padding: 14px; font-size: 16px; }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p.subtitle { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .field input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .questao {
+      border-top: 1px solid var(--border);
+      padding: 16px 0;
+    }
+
+    .questao-titulo {
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .opcao {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #fafafa;
+    }
+
+    .opcao:hover { background: #f0f5ff; border-color: #93c5fd; }
+    .opcao input { margin-top: 3px; }
+
+    .status-msg {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status-ok { background: #def7ec; color: #03543f; display: block; }
+    .status-err { background: #fde8e8; color: #9b1c1c; display: block; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+
+    .prof-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #e1effe;
+      color: var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="sala-box">
+        <strong>Sala:</strong>
+        <input type="text" id="codigo-sala" value="" placeholder="Nome da sala" aria-label="Código da sala" />
+        <!-- Controles exclusivos do Professor -->
+        <button class="btn-secondary" id="btn-criar-sala" type="button" style="display: none;">Criar Sala</button>
+        <!-- Controle do Aluno -->
+        <button class="btn-primary" id="btn-participar-sala" type="button">Participar</button>
+        <span class="sala-status" id="status-sala">Nenhuma sala conectada</span>
+      </div>
+      <div class="tabs">
+        <button class="btn-primary" id="tab-aluno" type="button">Modo Participante</button>
+        <button class="btn-secondary" id="tab-professor" type="button" style="display: none;">Painel do Professor</button>
+      </div>
+    </div>
+
+    <!-- VISÃO DO PARTICIPANTE -->
+    <section id="view-aluno" class="card">
+      <h1>Quiz de Estudo — EBD AD Pq Dos Camargos</h1>
+      <p class="subtitle">Informe o nome da sala criada pelo professor, clique em Participar, preencha seu nome e responda às questões.</p>
+
+      <div class="field">
+        <label for="nome-participante">Nome do participante</label>
+        <input type="text" id="nome-participante" placeholder="Ex.: Ana Paula Silva" maxlength="80" />
+      </div>
+
+      <form id="form-questoes"></form>
+
+      <button class="btn-success" id="btn-enviar" type="button">Enviar Respostas</button>
+      <div id="feedback-aluno" class="status-msg"></div>
+    </section>
+
+    <!-- VISÃO DO PROFESSOR -->
+    <section id="view-professor" class="card" style="display: none;">
+      <h1>Painel do Professor — Tempo Real</h1>
+      <p class="subtitle">Atualização automática para até 50 participantes na sala selecionada.</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Participantes</div>
+          <div class="stat-value" id="stat-total">0 / 50</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Média da Turma</div>
+          <div class="stat-value" id="stat-media">0,0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Maior Aproveitamento</div>
+          <div class="stat-value" id="stat-maior">0,0%</div>
+        </div>
+      </div>
+
+      <div class="prof-actions">
+        <span id="info-sala-ativa" style="font-size: 13px; color: var(--muted);">Sala ativa: nenhuma</span>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-secondary" id="btn-exportar-csv" type="button">Exportar CSV</button>
+          <button class="btn-danger" id="btn-limpar-sala" type="button">Zerar Respostas</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Participante</th>
+              <th>Acertos</th>
+              <th>Porcentagem</th>
+              <th>Enviado às</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela">
+            <tr><td colspan="5" style="color: var(--muted);">Nenhuma resposta recebida ainda.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      onValue,
+      remove
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    // EXIBE CONTROLES DO PROFESSOR APENAS SE TIVER ?prof=... NA URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const isProfessor = urlParams.has("prof");
+
+    const btnCriarSala = document.getElementById("btn-criar-sala");
+    const btnParticiparSala = document.getElementById("btn-participar-sala");
+    const tabProfessor = document.getElementById("tab-professor");
+
+    if (isProfessor) {
+      if (tabProfessor) tabProfessor.style.display = "inline-block";
+      if (btnCriarSala) btnCriarSala.style.display = "inline-block";
+      if (btnParticiparSala) btnParticiparSala.style.display = "none";
+    }
+
+    // 1. CONFIGURAÇÃO DO SEU PROJETO FIREBASE (quiz-professor)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCvyXgE2r1xBFbBn16q7chDU5Wq5nOYw4E",
+      authDomain: "quiz-professor.firebaseapp.com",
+      databaseURL: "https://quiz-professor-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "quiz-professor",
+      storageBucket: "quiz-professor.firebasestorage.app",
+      messagingSenderId: "1051784363528",
+      appId: "1:1051784363528:web:7521885a3eedb66ac79bbd",
+      measurementId: "G-Q85XD6L81M"
+    };
+
+    // 2. SUAS PERGUNTAS E GABARITOS CONFIGURADOS
+    const QUESTOES = [
+      {
+        numero: 1,
+        enunciado: "O que reúne o livro de deuteronômio?",
+        opcoes: {
+          A: "reúne discurso e registros espiritual.",
+          B: "traz um discurso históricos.",
+          C: "o livro de deuteronômio reúne discursos e registros históricos de Moisés.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "C"
+      },
+      {
+        numero: 2,
+        enunciado: "Como os pais devem agir para conduzir os filhos no caminho que deve andar?",
+        opcoes: {
+          A: "os pais devem agir conforme a correção que eles receberam.",
+          B: "os pais devem corrigir seus filhos debaixo dos seus conhecimentos.",
+          C: "os pais devem ensinar corrigir e testemunhar conduzindo os seus filhos no caminho do senhor.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "C"
+      },
+      {
+        numero: 3,
+        enunciado: "De acordo com a lição como Deus trata o homem?",
+        opcoes: {
+          A: "como sua imagem e semelhança.",
+          B: "trata o homem conforme a sua palavra.",
+          C: "deus trata o homem conforme sua resposta a sua palavra a obediência conduz a vida e a desobediência ao juízo.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "C"
+      },
+      {
+        numero: 4,
+        enunciado: "Como Moisés inicia o capítulo 5?",
+        opcoes: {
+          A: "convocando o povo para o arrependimento.",
+          B: "sem arrependimento não há vitória.",
+          C: "Moisés inicia o capítulo convocando o povo a ouvir aprender e cumprir a lei ouve o Israel.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "C"
+      },
+      {
+        numero: 5,
+        enunciado: "O que acontece quando ensino e ação são praticados sem amor?",
+        opcoes: {
+          A: "ensino e ação sem amor torna um vazio sem arrependimento.",
+          B: "ensino e ação sem amor tornam se formais e não acrescenta nada no coração quando falta afeto forma se uma fé fria como a do filho próprio.",
+          C: "ensino e ação sem amor torna se formais e não alcançam o coração quando falta afeto forma se uma fé fria como a do filho mais velho na parábola do filho pródigo ( lc 15.11_32).",
+          D: "nenhuma das alternativas."
+        },
+        correta: "C"
+      },
+      {
+        numero: 6,
+        enunciado: "Como a nova geração deveria agir?",
+        opcoes: {
+          A: "a nova geração deveria crer e obedecer ao senhor Dt 7.18.21.",
+          B: "deveria agir na obediência e santidade.",
+          C: "deveria agir como um povo santo e separado e exclusivo de deus.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "A"
+      },
+      {
+        numero: 7,
+        enunciado: "Segundo a lição, Deus é a fonte de que? E que escolha ele colocou diante do povo?",
+        opcoes: {
+          A: "Deus é a fonte das bênçãos.",
+          B: "Deus coloca um povo e cabe eles fazer suas escolhas.",
+          C: "Deus é a fonte de toda bênção e colocou diante do povo a escolha entre a maldição e a benção.",
+          D: "Deus é a fonte de toda bênção e colocou diante do povo a escolha entre a benção e a maldição (Dt 11.26)."
+        },
+        correta: "D"
+      },
+      {
+        numero: 8,
+        enunciado: "O que significa escolher a vida segundo deuteronômio?",
+        opcoes: {
+          A: "optar por uma vida em comunhão com Deus marcada por amor e obediência (Dt 30.16).",
+          B: "optar por uma vida de santidade.",
+          C: "escolher viver uma vida em comunhão e obediência.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "A"
+      },
+      {
+        numero: 9,
+        enunciado: "Quem Moisés escolheu como sucessor?",
+        opcoes: {
+          A: "Josué é chamado diante do povo para dar continuidade na jornada como fez Moisés.",
+          B: "prepara um povo para andar em santidade na escolha do seu sucessor Arão.",
+          C: "Josué é chamado diante de todo o povo isso evidência que a sua escolha não foi secreta mas publica e legítima.",
+          D: "nenhuma das alternativas."
+        },
+        correta: "A"
+      },
+      {
+        numero: 10,
+        enunciado: "Questão 10 (Aguardando seu texto de pergunta)",
+        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        correta: "A"
+      },
+      {
+        numero: 11,
+        enunciado: "Questão 11 (Aguardando seu texto de pergunta)",
+        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        correta: "A"
+      },
+      {
+        numero: 12,
+        enunciado: "Questão 12 (Aguardando seu texto de pergunta)",
+        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        correta: "A"
+      },
+      {
+        numero: 13,
+        enunciado: "Questão 13 (Aguardando seu texto de pergunta)",
+        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        correta: "A"
+      },
+      {
+        numero: 14,
+        enunciado: "Questão 14 (Aguardando seu texto de pergunta)",
+        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        correta: "A"
+      }
+    ];
+
+    const TOTAL_QUESTOES = QUESTOES.length;
+    const LIMITE_PARTICIPANTES = 50;
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let salaAtual = null;
+    let unsubscribeSala = null;
+    let ultimosResultados = [];
+
+    // Renderiza as questões na tela do participante
+    const formQuestoes = document.getElementById("form-questoes");
+    QUESTOES.forEach((q) => {
+      const bloco = document.createElement("div");
+      bloco.className = "questao";
+      bloco.innerHTML = `
+        <div class="questao-titulo">${q.numero}. ${escaparHtml(q.enunciado)}</div>
+        ${Object.entries(q.opcoes)
+          .map(
+            ([letra, texto]) => `
+          <label class="opcao">
+            <input type="radio" name="q${q.numero}" value="${letra}" />
+            <span><strong>${letra})</strong> ${escaparHtml(texto)}</span>
+          </label>
+        `
+          )
+          .join("")}
+      `;
+      formQuestoes.appendChild(bloco);
+    });
+
+    // Alternância de abas (Participante / Professor)
+    const viewAluno = document.getElementById("view-aluno");
+    const viewProfessor = document.getElementById("view-professor");
+    const tabAluno = document.getElementById("tab-aluno");
+
+    tabAluno.addEventListener("click", () => {
+      viewAluno.style.display = "block";
+      viewProfessor.style.display = "none";
+      tabAluno.className = "btn-primary";
+      if (tabProfessor) tabProfessor.className = "btn-secondary";
+    });
+
+    if (tabProfessor) {
+      tabProfessor.addEventListener("click", () => {
+        viewAluno.style.display = "none";
+        viewProfessor.style.display = "block";
+        tabProfessor.className = "btn-primary";
+        tabAluno.className = "btn-secondary";
+      });
+    }
+
+    // PROFESSOR: Criar sala oficialmente no Firebase
+    if (btnCriarSala) {
+      btnCriarSala.addEventListener("click", async () => {
+        const inputSala = document.getElementById("codigo-sala");
+        const codigo = sanitizarSala(inputSala.value);
+        if (!codigo) {
+          atualizarStatusSala("Digite um nome para criar a sala.", true);
+          return;
+        }
+        inputSala.value = codigo;
+        btnCriarSala.disabled = true;
+
+        try {
+          await set(ref(db, `salas/${codigo}/meta`), {
+            criadaEm: Date.now(),
+            criadaPor: "professor",
+            ativa: true
+          });
+          salaAtual = codigo;
+          document.getElementById("info-sala-ativa").textContent = `Sala ativa: ${salaAtual}`;
+          atualizarStatusSala(`Sala criada e ativa: ${salaAtual}`, false);
+          assinarSala(salaAtual);
+        } catch (err) {
+          atualizarStatusSala(`Erro ao criar sala: ${err.message}`, true);
+        } finally {
+          btnCriarSala.disabled = false;
+        }
+      });
+    }
+
+    // ALUNO: Entrar em uma sala já criada pelo professor
+    if (btnParticiparSala) {
+      btnParticiparSala.addEventListener("click", async () => {
+        const inputSala = document.getElementById("codigo-sala");
+        const codigo = sanitizarSala(inputSala.value);
+        if (!codigo) {
+          salaAtual = null;
+          atualizarStatusSala("Digite o nome da sala do professor.", true);
+          mostrarFeedback("Digite o nome da sala criada pelo professor antes de enviar.", false);
+          return;
+        }
+        inputSala.value = codigo;
+        btnParticiparSala.disabled = true;
+
+        try {
+          const snap = await get(ref(db, `salas/${codigo}/meta`));
+          if (!snap.exists()) {
+            salaAtual = null;
+            atualizarStatusSala("Sala não encontrada. Aguarde o professor criar a sala.", true);
+            mostrarFeedback(`A sala "${codigo}" ainda não foi criada pelo professor.`, false);
+            return;
+          }
+
+          salaAtual = codigo;
+          document.getElementById("info-sala-ativa").textContent = `Sala ativa: ${salaAtual}`;
+          atualizarStatusSala(`Conectado na sala: ${salaAtual}`, false);
+          mostrarFeedback(`Você entrou na sala "${salaAtual}". Preencha seu nome e responda!`, true);
+        } catch (err) {
+          salaAtual = null;
+          atualizarStatusSala(`Erro ao verificar sala: ${err.message}`, true);
+        } finally {
+          btnParticiparSala.disabled = false;
+        }
+      });
+    }
+
+    // Enviar respostas (somente se conectado a uma sala criada pelo professor)
+    document.getElementById("btn-enviar").addEventListener("click", async () => {
+      const codigoDigitado = sanitizarSala(document.getElementById("codigo-sala").value);
+      if (!salaAtual || salaAtual !== codigoDigitado) {
+        mostrarFeedback("Clique em 'Participar' para confirmar o nome da sala criada pelo professor.", false);
+        return;
+      }
+
+      const nome = document.getElementById("nome-participante").value.trim();
+      if (!nome) {
+        mostrarFeedback("Digite seu nome antes de enviar.", false);
+        return;
+      }
+
+      const respostas = {};
+      let acertos = 0;
+
+      for (const q of QUESTOES) {
+        const marcada = document.querySelector(`input[name="q${q.numero}"]:checked`);
+        if (!marcada) {
+          mostrarFeedback(`Responda à questão ${q.numero} antes de enviar.`, false);
+          return;
+        }
+        respostas[q.numero] = marcada.value;
+        if (marcada.value === q.correta) {
+          acertos++;
+        }
+      }
+
+      if (ultimosResultados.length >= LIMITE_PARTICIPANTES) {
+        mostrarFeedback(`Limite de ${LIMITE_PARTICIPANTES} participantes atingido nesta sala.`, false);
+        return;
+      }
+
+      const btnEnviar = document.getElementById("btn-enviar");
+      btnEnviar.disabled = true;
+
+      try {
+        // Garante que a sala existe antes de gravar
+        const metaSnap = await get(ref(db, `salas/${salaAtual}/meta`));
+        if (!metaSnap.exists()) {
+          salaAtual = null;
+          atualizarStatusSala("Sala não encontrada ou encerrada.", true);
+          mostrarFeedback(`A sala "${codigoDigitado}" não está ativa no momento.`, false);
+          return;
+        }
+
+        const porcentagem = Number(((acertos / TOTAL_QUESTOES) * 100).toFixed(1));
+        const idParticipante = gerarIdParticipante(nome);
+        const registro = {
+          id: idParticipante,
+          nome,
+          acertos,
+          total: TOTAL_QUESTOES,
+          porcentagem,
+          timestamp: Date.now(),
+          hora: new Date().toLocaleTimeString("pt-BR")
+        };
+
+        await set(ref(db, `salas/${salaAtual}/respostas/${idParticipante}`), registro);
+        mostrarFeedback(
+          `Respostas enviadas para a sala "${salaAtual}"! Você acertou ${acertos} de ${TOTAL_QUESTOES} (${porcentagem.toFixed(1)}%).`,
+          true
+        );
+      } catch (err) {
+        mostrarFeedback(`Erro ao enviar: ${err.message}`, false);
+      } finally {
+        btnEnviar.disabled = false;
+      }
+    });
+
+    // Limpar respostas da sala (Professor)
+    document.getElementById("btn-limpar-sala").addEventListener("click", async () => {
+      if (!salaAtual) return;
+      if (!confirm(`Apagar todas as respostas da sala "${salaAtual}"?`)) return;
+      await remove(ref(db, `salas/${salaAtual}/respostas`));
+    });
+
+    // Exportar CSV (Professor)
+    document.getElementById("btn-exportar-csv").addEventListener("click", () => {
+      if (!ultimosResultados.length) return;
+      const linhas = [
+        ["Posicao", "Nome", "Acertos", "Total", "Porcentagem", "Hora"].join(";"),
+        ...ultimosResultados.map((r, i) =>
+          [
+            i + 1,
+            `"${r.nome.replace(/"/g, '""')}"`,
+            r.acertos,
+            r.total,
+            `"${r.porcentagem.toFixed(1).replace(".", ",")}%"`,
+            r.hora
+          ].join(";")
+        )
+      ];
+      const blob = new Blob(["﻿" + linhas.join("
+")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `resultados-${salaAtual || "sala"}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function assinarSala(codigo) {
+      if (typeof unsubscribeSala === "function") {
+        unsubscribeSala();
+      }
+      if (!codigo) return;
+      const respostasRef = ref(db, `salas/${codigo}/respostas`);
+      unsubscribeSala = onValue(respostasRef, (snapshot) => {
+        const dados = snapshot.val() || {};
+        const lista = Object.values(dados)
+          .slice(0, LIMITE_PARTICIPANTES)
+          .sort((a, b) => b.porcentagem - a.porcentagem || b.timestamp - a.timestamp);
+
+        ultimosResultados = lista;
+        renderizarPainelProfessor(lista);
+      });
+    }
+
+    function renderizarPainelProfessor(lista) {
+      const tbody = document.getElementById("corpo-tabela");
+      document.getElementById("stat-total").textContent = `${lista.length} / ${LIMITE_PARTICIPANTES}`;
+
+      if (!lista.length) {
+        document.getElementById("stat-media").textContent = "0,0%";
+        document.getElementById("stat-maior").textContent = "0,0%";
+        tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Nenhuma resposta recebida ainda.</td></tr>`;
+        return;
+      }
+
+      const somaPct = lista.reduce((acc, item) => acc + Number(item.porcentagem || 0), 0);
+      const mediaPct = (somaPct / lista.length).toFixed(1).replace(".", ",");
+      const maiorPct = Number(lista[0].porcentagem || 0).toFixed(1).replace(".", ",");
+
+      document.getElementById("stat-media").textContent = `${mediaPct}%`;
+      document.getElementById("stat-maior").textContent = `${maiorPct}%`;
+
+      tbody.innerHTML = lista
+        .map(
+          (item, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escaparHtml(item.nome)}</td>
+          <td>${item.acertos}/${item.total}</td>
+          <td><span class="badge">${Number(item.porcentagem).toFixed(1).replace(".", ",")}%</span></td>
+          <td>${escaparHtml(item.hora || "")}</td>
+        </tr>
+      `
+        )
+        .join("");
+    }
+
+    function atualizarStatusSala(texto, erro) {
+      const el = document.getElementById("status-sala");
+      if (!el) return;
+      el.textContent = texto;
+      el.style.color = erro ? "var(--danger)" : "var(--success)";
+    }
+
+    function mostrarFeedback(texto, ok) {
+      const el = document.getElementById("feedback-aluno");
+      el.textContent = texto;
+      el.className = `status-msg ${ok ? "status-ok" : "status-err"}`;
+    }
+
+    function sanitizarSala(valor) {
+      const limpo = (valor || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+      return limpo;
+    }
+
+    function gerarIdParticipante(nome) {
+      const slug = nome.toLowerCase().replace(/[^a-z0-9]/g, "_").slice(0, 24) || "aluno";
+      return `${slug}_${Date.now().toString(36)}`;
+    }
+
+    function escaparHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
