@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz de Estudo - Firebase Realtime</title>
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=rNQpWWLYpvUzfNcnAtoQEp9gCalc8tKnrBggCPtiP9cuT1g1LSSUSiRam1KlO-kxHpPEWEn_qH4szZCP83B457thgjy7E7lN7ps0Pp1xqrssKpguDPEC8nrZ5zC6s_PTnH7nhpDXfr622cSe1J2Nbf_gQMTRZpwT7JtIRqnedr-OcA-JrIxKZ2OK8jZg-ZxrdwRTmTzEvpflSCFNRkXAmN-JUjyEgPz6mC5sTQYGVH-aTzpi2TX1XLr15NOusmSddw-6VFYRfgKlWf-8DV4iRYPcrdCXdo9I6U14WaA8_SgXtP3O0y1GpmbarHKOGwelL5oUMLAU8WnxgBTvhMOP2w" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBeU9ESXlaamcyWVRBeFl6TXpOR0l4TURBd05qWXhPV1EwTVRRMk5tTmxZVEE0T0RRNU5XTTFOR1V3WWpJMVpqUVNDeElIRUlqQm9zLVFIUmdCJmZpbGVuYW1lPWluZGV4X2F0dWFsaXphZG8uaHRtbCZvcGk9MTAzMTM1MDUw"/><style>
+  <style>
     :root {
       --bg: #f3f5f9;
       --card: #ffffff;
@@ -666,8 +666,7 @@
           ].join(";")
         )
       ];
-      const blob = new Blob(["﻿" + linhas.join("
-")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
