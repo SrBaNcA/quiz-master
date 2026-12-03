@@ -533,6 +533,8 @@
     let fimProvaTimestamp = null;
     let intervaloTimer = null;
     let tempoEncerrado = false;
+    let respostasEnviadasBloqueadas = false;
+    let envioAutomaticoRealizado = false;
 
     // Renderiza as questões na tela do participante
     const formQuestoes = document.getElementById("form-questoes");
@@ -660,33 +662,44 @@
       });
     }
 
-    // Enviar respostas (somente se conectado a uma sala criada pelo professor)
+    // Enviar respostas (manual ou automático quando o tempo expira)
     document.getElementById("btn-enviar").addEventListener("click", async () => {
+      await submeterRespostas({ automatico: false });
+    });
+
+    async function submeterRespostas({ automatico = false } = {}) {
       const codigoDigitado = sanitizarSala(document.getElementById("codigo-sala").value);
+      const nome = document.getElementById("nome-participante").value.trim();
+
       if (!salaAtual || salaAtual !== codigoDigitado) {
-        mostrarFeedback("Preencha seu nome e clique em 'Participar' para iniciar a prova.", false);
+        if (!automatico) {
+          mostrarFeedback("Preencha seu nome e clique em 'Participar' para iniciar a prova.", false);
+        }
         return;
       }
 
-      const nome = document.getElementById("nome-participante").value.trim();
       if (!nome) {
-        mostrarFeedback("Digite seu nome antes de enviar.", false);
+        if (!automatico) {
+          mostrarFeedback("Digite seu nome antes de enviar.", false);
+        }
         return;
       }
 
       const respostas = {};
       let acertos = 0;
+      let respondidasCount = 0;
 
       for (const q of QUESTOES) {
         const marcada = document.querySelector(`input[name="q${q.numero}"]:checked`);
         if (!marcada) {
-          if (!tempoEncerrado) {
+          if (!tempoEncerrado && !automatico) {
             mostrarFeedback(`Responda à questão ${q.numero} antes de enviar.`, false);
             return;
           }
           respostas[q.numero] = null;
           continue;
         }
+        respondidasCount++;
         respostas[q.numero] = marcada.value;
         if (marcada.value === q.correta) {
           acertos++;
@@ -713,28 +726,41 @@
 
         const porcentagem = Number(((acertos / TOTAL_QUESTOES) * 100).toFixed(1));
         const idParticipante = gerarIdParticipante(nome);
+        const tempoExcedidoFlag = Boolean(tempoEncerrado || automatico);
         const registro = {
           id: idParticipante,
           nome,
           acertos,
+          respondidas: respondidasCount,
           total: TOTAL_QUESTOES,
           porcentagem,
-          tempoEncerrado,
+          tempoEncerrado: tempoExcedidoFlag,
+          envioAutomatico: Boolean(automatico),
           timestamp: Date.now(),
           hora: new Date().toLocaleTimeString("pt-BR")
         };
 
         await set(ref(db, `salas/${salaAtual}/respostas/${idParticipante}`), registro);
-        mostrarFeedback(
-          `Respostas enviadas para a sala "${salaAtual}"! Você acertou ${acertos} de ${TOTAL_QUESTOES} (${porcentagem.toFixed(1)}%).`,
-          true
-        );
+
+        if (tempoExcedidoFlag) {
+          bloquearProvaTempoExcedido();
+          mostrarFeedback(
+            `Tempo excedido! Suas ${respondidasCount} questão(ões) respondida(s) foram enviadas automaticamente para a sala "${salaAtual}" (${acertos} de ${TOTAL_QUESTOES} acertos / ${porcentagem.toFixed(1)}%). Prova travada.`,
+            false
+          );
+        } else {
+          bloquearAlteracaoAposEnvio();
+          mostrarFeedback(
+            `Respostas enviadas para a sala "${salaAtual}"! Você acertou ${acertos} de ${TOTAL_QUESTOES} (${porcentagem.toFixed(1)}%). Suas respostas já respondidas foram bloqueadas para alteração.`,
+            true
+          );
+        }
       } catch (err) {
         mostrarFeedback(`Erro ao enviar: ${err.message}`, false);
       } finally {
-        btnEnviar.disabled = false;
+        btnEnviar.disabled = !tempoEncerrado && !automatico;
       }
-    });
+    }
 
     // Limpar respostas da sala (Professor)
     document.getElementById("btn-limpar-sala").addEventListener("click", async () => {
@@ -781,7 +807,10 @@
       }
 
       tempoEncerrado = false;
-      desbloquearRespostas();
+      envioAutomaticoRealizado = false;
+      if (!respostasEnviadasBloqueadas) {
+        desbloquearRespostas();
+      }
       atualizarCronometro();
       if (intervaloTimer) clearInterval(intervaloTimer);
       intervaloTimer = setInterval(atualizarCronometro, 1000);
@@ -793,12 +822,16 @@
 
       const restanteMs = fimProvaTimestamp - Date.now();
       if (restanteMs <= 0) {
-        timerEl.textContent = "Tempo encerrado: 00:00";
+        timerEl.textContent = "Tempo excedido: 00:00";
         timerEl.classList.add("expirado");
-        bloquearNovasRespostas();
+        bloquearProvaTempoExcedido();
         if (intervaloTimer) {
           clearInterval(intervaloTimer);
           intervaloTimer = null;
+        }
+        if (!envioAutomaticoRealizado && !respostasEnviadasBloqueadas) {
+          envioAutomaticoRealizado = true;
+          submeterRespostas({ automatico: true });
         }
         return;
       }
@@ -810,8 +843,7 @@
       timerEl.classList.remove("expirado");
     }
 
-    function bloquearNovasRespostas() {
-      if (tempoEncerrado) return;
+    function bloquearProvaTempoExcedido() {
       tempoEncerrado = true;
 
       for (const q of QUESTOES) {
@@ -823,10 +855,27 @@
         });
       }
 
-      mostrarFeedback(
-        "Tempo de 30 minutos encerrado! Não é possível marcar ou alterar alternativas. Clique em 'Enviar Respostas' para concluir.",
-        false
-      );
+      const nomeInput = document.getElementById("nome-participante");
+      const salaInput = document.getElementById("codigo-sala");
+      const btnEnviar = document.getElementById("btn-enviar");
+      if (nomeInput) nomeInput.disabled = true;
+      if (salaInput) salaInput.disabled = true;
+      if (btnParticiparSala) btnParticiparSala.disabled = true;
+      if (btnEnviar) btnEnviar.disabled = true;
+    }
+
+    function bloquearAlteracaoAposEnvio() {
+      respostasEnviadasBloqueadas = true;
+      for (const q of QUESTOES) {
+        const marcada = document.querySelector(`input[name="q${q.numero}"]:checked`);
+        if (!marcada) continue;
+        const radios = document.querySelectorAll(`input[name="q${q.numero}"]`);
+        radios.forEach((radio) => {
+          radio.disabled = true;
+          const label = radio.closest("label.opcao");
+          if (label) label.classList.add("bloqueada");
+        });
+      }
     }
 
     function desbloquearRespostas() {
