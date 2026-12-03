@@ -12,6 +12,7 @@
       --primary-dark: #1e429f;
       --success: #0e9f6e;
       --danger: #e02424;
+      --warning: #b45309;
       --text: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
@@ -97,6 +98,32 @@
       margin-bottom: 16px;
     }
 
+    .aluno-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .timer-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary-dark);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .timer-box.expirado {
+      background: #fde8e8;
+      border-color: #f8b4b4;
+      color: #9b1c1c;
+    }
+
     h1 { margin: 0 0 6px; font-size: 22px; }
     p.subtitle { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
 
@@ -135,6 +162,15 @@
 
     .opcao:hover { background: #f0f5ff; border-color: #93c5fd; }
     .opcao input { margin-top: 3px; }
+    .opcao.bloqueada {
+      opacity: 0.65;
+      cursor: not-allowed;
+      background: #f3f4f6;
+    }
+    .opcao.bloqueada:hover {
+      background: #f3f4f6;
+      border-color: var(--border);
+    }
 
     .status-msg {
       margin-top: 14px;
@@ -223,8 +259,13 @@
 
     <!-- VISÃO DO PARTICIPANTE -->
     <section id="view-aluno" class="card">
-      <h1>Quiz de Estudo — EBD AD Pq Dos Camargos</h1>
-      <p class="subtitle">Informe o nome da sala criada pelo professor, clique em Participar, preencha seu nome e responda às questões.</p>
+      <div class="aluno-header">
+        <div>
+          <h1>Quiz de Estudo — EBD AD Pq Dos Camargos</h1>
+          <p class="subtitle" style="margin-bottom: 0;">Preencha seu nome, informe a sala criada pelo professor e clique em Participar. O tempo de 30 minutos começará após o clique.</p>
+        </div>
+        <div class="timer-box" id="timer-prova">Tempo: 30:00</div>
+      </div>
 
       <div class="field">
         <label for="nome-participante">Nome do participante</label>
@@ -321,27 +362,27 @@
       measurementId: "G-Q85XD6L81M"
     };
 
-    // 2. SUAS PERGUNTAS E GABARITOS CONFIGURADOS
+    // 2. SUAS PERGUNTAS E GABARITOS CONFIGURADOS (14 QUESTAOES FINAIS REFORMULADAS)
     const QUESTOES = [
       {
         numero: 1,
-        enunciado: "O que reúne o livro de deuteronômio?",
+        enunciado: "O que reúne o livro de deuteronômio.",
         opcoes: {
-          A: "reúne discurso e registros espiritual.",
-          B: "traz um discurso históricos.",
-          C: "o livro de deuteronômio reúne discursos e registros históricos de Moisés.",
-          D: "nenhuma das alternativas."
+          A: "Reúne discurso e registros espiritual.",
+          B: "Traz um discurso históricos.",
+          C: "O livro de deuteronômio reúne discursos e registros históricos de Moisés.",
+          D: "Nenhuma das alternativas."
         },
         correta: "C"
       },
       {
         numero: 2,
-        enunciado: "Como os pais devem agir para conduzir os filhos no caminho que deve andar?",
+        enunciado: "Como os pais devem agir para conduzir os filhos no caminho que deve andar.",
         opcoes: {
-          A: "os pais devem agir conforme a correção que eles receberam.",
-          B: "os pais devem corrigir seus filhos debaixo dos seus conhecimentos.",
-          C: "os pais devem ensinar corrigir e testemunhar conduzindo os seus filhos no caminho do senhor.",
-          D: "nenhuma das alternativas."
+          A: "Os pais devem agir conforme a correção que eles receberam.",
+          B: "Os pais devem corrigir seus filhos debaixo dos seus conhecimentos.",
+          C: "Os pais devem ensinar corrigir e testemunhar conduzindo os seus filhos no caminho do senhor.",
+          D: "Nenhuma das alternativas."
         },
         correta: "C"
       },
@@ -349,10 +390,10 @@
         numero: 3,
         enunciado: "De acordo com a lição como Deus trata o homem?",
         opcoes: {
-          A: "como sua imagem e semelhança.",
-          B: "trata o homem conforme a sua palavra.",
-          C: "deus trata o homem conforme sua resposta a sua palavra a obediência conduz a vida e a desobediência ao juízo.",
-          D: "nenhuma das alternativas."
+          A: "Como sua imagem e semelhança.",
+          B: "Trata o homem conforme a sua palavra.",
+          C: "Deus trata o homem conforme sua resposta a sua palavra a obediência conduz a vida e a desobediência ao juízo.",
+          D: "Nenhuma das alternativas."
         },
         correta: "C"
       },
@@ -360,10 +401,10 @@
         numero: 4,
         enunciado: "Como Moisés inicia o capítulo 5?",
         opcoes: {
-          A: "convocando o povo para o arrependimento.",
-          B: "sem arrependimento não há vitória.",
+          A: "Convocando o povo para o arrependimento.",
+          B: "Sem arrependimento não há vitória.",
           C: "Moisés inicia o capítulo convocando o povo a ouvir aprender e cumprir a lei ouve o Israel.",
-          D: "nenhuma das alternativas."
+          D: "Nenhuma das alternativas."
         },
         correta: "C"
       },
@@ -371,10 +412,10 @@
         numero: 5,
         enunciado: "O que acontece quando ensino e ação são praticados sem amor?",
         opcoes: {
-          A: "ensino e ação sem amor torna um vazio sem arrependimento.",
-          B: "ensino e ação sem amor tornam se formais e não acrescenta nada no coração quando falta afeto forma se uma fé fria como a do filho próprio.",
-          C: "ensino e ação sem amor torna se formais e não alcançam o coração quando falta afeto forma se uma fé fria como a do filho mais velho na parábola do filho pródigo ( lc 15.11_32).",
-          D: "nenhuma das alternativas."
+          A: "Ensino e ação sem amor torna um vazio sem arrependimento.",
+          B: "Ensino e ação sem amor tornam se formais e não acrescenta nada no coração quando falta afeto forma se uma fé fria como a do filho próprio.",
+          C: "Ensino e ação sem amor torna se formais e não alcançam o coração quando falta afeto forma se uma fé fria como a do filho mais velho na parábola do filho pródigo ( lc 15.11_32).",
+          D: "Nenhuma das alternativas."
         },
         correta: "C"
       },
@@ -382,10 +423,10 @@
         numero: 6,
         enunciado: "Como a nova geração deveria agir?",
         opcoes: {
-          A: "a nova geração deveria crer e obedecer ao senhor Dt 7.18.21.",
-          B: "deveria agir na obediência e santidade.",
-          C: "deveria agir como um povo santo e separado e exclusivo de deus.",
-          D: "nenhuma das alternativas."
+          A: "A nova geração deveria crer e obedecer ao senhor Dt 7.18.21.",
+          B: "Deveria agir na obediência e santidade.",
+          C: "Deveria agir como um povo santo e separado e exclusivo de deus).",
+          D: "Nenhuma das alternativas."
         },
         correta: "A"
       },
@@ -404,10 +445,10 @@
         numero: 8,
         enunciado: "O que significa escolher a vida segundo deuteronômio?",
         opcoes: {
-          A: "optar por uma vida em comunhão com Deus marcada por amor e obediência (Dt 30.16).",
-          B: "optar por uma vida de santidade.",
-          C: "escolher viver uma vida em comunhão e obediência.",
-          D: "nenhuma das alternativas."
+          A: "Optar por uma vida em comunhão com Deus marcada por amor e obediência (Dt 30.16).",
+          B: "Optar por uma vida de santidade.",
+          C: "Escolher viver uma vida em comunhão e obediência.",
+          D: "Nenhuma das alternativas."
         },
         correta: "A"
       },
@@ -416,46 +457,72 @@
         enunciado: "Quem Moisés escolheu como sucessor?",
         opcoes: {
           A: "Josué é chamado diante do povo para dar continuidade na jornada como fez Moisés.",
-          B: "prepara um povo para andar em santidade na escolha do seu sucessor Arão.",
+          B: "Prepara um povo para andar em santidade na escolha do seu sucessor Arão.",
           C: "Josué é chamado diante de todo o povo isso evidência que a sua escolha não foi secreta mas publica e legítima.",
-          D: "nenhuma das alternativas."
+          D: "Nenhuma das alternativas."
         },
         correta: "A"
       },
       {
         numero: 10,
-        enunciado: "Questão 10 (Aguardando seu texto de pergunta)",
-        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
-        correta: "A"
+        enunciado: "O que a verdadeira liderança gera?",
+        opcoes: {
+          A: "Confiança e responsabilidade.",
+          B: "Gera discípulos.",
+          C: "Forma obreiros.",
+          D: "Confiança autonomia e o desenvolvimento de novos líderes."
+        },
+        correta: "D"
       },
       {
         numero: 11,
-        enunciado: "Questão 11 (Aguardando seu texto de pergunta)",
-        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        enunciado: "Como Moisés descreve o caráter de Deus no início do cântico?",
+        opcoes: {
+          A: "Moisés exalta o caráter de Deus seu nome perfeição e justiça (Dt 32.1.4).",
+          B: "Como um deus supremo e poderoso.",
+          C: "Como um deus misericordioso e piedoso.",
+          D: "Nenhuma das alternativas."
+        },
         correta: "A"
       },
       {
         numero: 12,
-        enunciado: "Questão 12 (Aguardando seu texto de pergunta)",
-        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
+        enunciado: "O que a benção significa biblicamente?",
+        opcoes: {
+          A: "Biblicamente bênção significa tanto o pedido pelo favor divino quanto o próprio bem concedido por Deus (Gn 27.4.27.29.pv 10.22).",
+          B: "Significa um favor de Deus a todos.",
+          C: "Um pedido concedido para seus filhos.",
+          D: "Nenhuma das alternativas."
+        },
         correta: "A"
       },
       {
         numero: 13,
-        enunciado: "Questão 13 (Aguardando seu texto de pergunta)",
-        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
-        correta: "A"
+        enunciado: "Como Deus levanta e conduz líderes?",
+        opcoes: {
+          A: "Deus levanta seu povo segundo sua ordem.",
+          B: "Deus levanta seu povo para sua glória.",
+          C: "Deus levanta segundo seu propósito para glória fucar seu nome.",
+          D: "Deus levanta e conduz líderes segundo o seu propósito mostrando que a benção estar ligada a fidelidade e a ação divina."
+        },
+        correta: "B"
       },
       {
         numero: 14,
-        enunciado: "Questão 14 (Aguardando seu texto de pergunta)",
-        opcoes: { A: "Opção A", B: "Opção B", C: "Opção C", D: "Opção D" },
-        correta: "A"
+        enunciado: "Quem substituiu Moisés como líder do povo?",
+        opcoes: {
+          A: "Paulo e Barnabé.",
+          B: "Josué.",
+          C: "Jonas.",
+          D: "Nenhuma das alternativas."
+        },
+        correta: "D"
       }
     ];
 
     const TOTAL_QUESTOES = QUESTOES.length;
     const LIMITE_PARTICIPANTES = 50;
+    const DURACAO_PROVA_MS = 30 * 60 * 1000;
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -463,6 +530,9 @@
     let salaAtual = null;
     let unsubscribeSala = null;
     let ultimosResultados = [];
+    let fimProvaTimestamp = null;
+    let intervaloTimer = null;
+    let tempoEncerrado = false;
 
     // Renderiza as questões na tela do participante
     const formQuestoes = document.getElementById("form-questoes");
@@ -474,7 +544,7 @@
         ${Object.entries(q.opcoes)
           .map(
             ([letra, texto]) => `
-          <label class="opcao">
+          <label class="opcao" data-questao="${q.numero}">
             <input type="radio" name="q${q.numero}" value="${letra}" />
             <span><strong>${letra})</strong> ${escaparHtml(texto)}</span>
           </label>
@@ -484,6 +554,11 @@
       `;
       formQuestoes.appendChild(bloco);
     });
+
+    if (isProfessor) {
+      const timerEl = document.getElementById("timer-prova");
+      if (timerEl) timerEl.style.display = "none";
+    }
 
     // Alternância de abas (Participante / Professor)
     const viewAluno = document.getElementById("view-aluno");
@@ -541,10 +616,19 @@
       btnParticiparSala.addEventListener("click", async () => {
         const inputSala = document.getElementById("codigo-sala");
         const codigo = sanitizarSala(inputSala.value);
+        const nomeInput = document.getElementById("nome-participante").value.trim();
+
+        if (!nomeInput) {
+          salaAtual = null;
+          atualizarStatusSala("Preencha seu nome antes de participar.", true);
+          mostrarFeedback("Digite seu nome completo antes de clicar em 'Participar'.", false);
+          return;
+        }
+
         if (!codigo) {
           salaAtual = null;
           atualizarStatusSala("Digite o nome da sala do professor.", true);
-          mostrarFeedback("Digite o nome da sala criada pelo professor antes de enviar.", false);
+          mostrarFeedback("Digite o nome da sala criada pelo professor antes de participar.", false);
           return;
         }
         inputSala.value = codigo;
@@ -562,7 +646,11 @@
           salaAtual = codigo;
           document.getElementById("info-sala-ativa").textContent = `Sala ativa: ${salaAtual}`;
           atualizarStatusSala(`Conectado na sala: ${salaAtual}`, false);
-          mostrarFeedback(`Você entrou na sala "${salaAtual}". Preencha seu nome e responda!`, true);
+
+          // INICIA O CRONÔMETRO DE 30 MINUTOS NESTE MOMENTO
+          iniciarCronometroParaSala(codigo);
+
+          mostrarFeedback(`Você entrou na sala "${salaAtual}". Seu tempo de 30 minutos está rodando! Responda e clique em 'Enviar Respostas'.`, true);
         } catch (err) {
           salaAtual = null;
           atualizarStatusSala(`Erro ao verificar sala: ${err.message}`, true);
@@ -576,7 +664,7 @@
     document.getElementById("btn-enviar").addEventListener("click", async () => {
       const codigoDigitado = sanitizarSala(document.getElementById("codigo-sala").value);
       if (!salaAtual || salaAtual !== codigoDigitado) {
-        mostrarFeedback("Clique em 'Participar' para confirmar o nome da sala criada pelo professor.", false);
+        mostrarFeedback("Preencha seu nome e clique em 'Participar' para iniciar a prova.", false);
         return;
       }
 
@@ -592,8 +680,12 @@
       for (const q of QUESTOES) {
         const marcada = document.querySelector(`input[name="q${q.numero}"]:checked`);
         if (!marcada) {
-          mostrarFeedback(`Responda à questão ${q.numero} antes de enviar.`, false);
-          return;
+          if (!tempoEncerrado) {
+            mostrarFeedback(`Responda à questão ${q.numero} antes de enviar.`, false);
+            return;
+          }
+          respostas[q.numero] = null;
+          continue;
         }
         respostas[q.numero] = marcada.value;
         if (marcada.value === q.correta) {
@@ -627,6 +719,7 @@
           acertos,
           total: TOTAL_QUESTOES,
           porcentagem,
+          tempoEncerrado,
           timestamp: Date.now(),
           hora: new Date().toLocaleTimeString("pt-BR")
         };
@@ -674,6 +767,78 @@
       a.click();
       URL.revokeObjectURL(url);
     });
+
+    function iniciarCronometroParaSala(codigoSala) {
+      const storageKey = `quiz_ebd_timer_${codigoSala}`;
+      const salvo = Number(localStorage.getItem(storageKey));
+      const agora = Date.now();
+
+      if (salvo && salvo > agora - 6 * 60 * 60 * 1000) {
+        fimProvaTimestamp = salvo;
+      } else {
+        fimProvaTimestamp = agora + DURACAO_PROVA_MS;
+        localStorage.setItem(storageKey, String(fimProvaTimestamp));
+      }
+
+      tempoEncerrado = false;
+      desbloquearRespostas();
+      atualizarCronometro();
+      if (intervaloTimer) clearInterval(intervaloTimer);
+      intervaloTimer = setInterval(atualizarCronometro, 1000);
+    }
+
+    function atualizarCronometro() {
+      const timerEl = document.getElementById("timer-prova");
+      if (!timerEl || !fimProvaTimestamp) return;
+
+      const restanteMs = fimProvaTimestamp - Date.now();
+      if (restanteMs <= 0) {
+        timerEl.textContent = "Tempo encerrado: 00:00";
+        timerEl.classList.add("expirado");
+        bloquearNovasRespostas();
+        if (intervaloTimer) {
+          clearInterval(intervaloTimer);
+          intervaloTimer = null;
+        }
+        return;
+      }
+
+      const totalSegundos = Math.floor(restanteMs / 1000);
+      const minutos = String(Math.floor(totalSegundos / 60)).padStart(2, "0");
+      const segundos = String(totalSegundos % 60).padStart(2, "0");
+      timerEl.textContent = `Tempo restante: ${minutos}:${segundos}`;
+      timerEl.classList.remove("expirado");
+    }
+
+    function bloquearNovasRespostas() {
+      if (tempoEncerrado) return;
+      tempoEncerrado = true;
+
+      for (const q of QUESTOES) {
+        const radios = document.querySelectorAll(`input[name="q${q.numero}"]`);
+        radios.forEach((radio) => {
+          radio.disabled = true;
+          const label = radio.closest("label.opcao");
+          if (label) label.classList.add("bloqueada");
+        });
+      }
+
+      mostrarFeedback(
+        "Tempo de 30 minutos encerrado! Não é possível marcar ou alterar alternativas. Clique em 'Enviar Respostas' para concluir.",
+        false
+      );
+    }
+
+    function desbloquearRespostas() {
+      for (const q of QUESTOES) {
+        const radios = document.querySelectorAll(`input[name="q${q.numero}"]`);
+        radios.forEach((radio) => {
+          radio.disabled = false;
+          const label = radio.closest("label.opcao");
+          if (label) label.classList.remove("bloqueada");
+        });
+      }
+    }
 
     function assinarSala(codigo) {
       if (typeof unsubscribeSala === "function") {
